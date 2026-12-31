@@ -198,12 +198,11 @@
       </div>
     </section>
 
-    <!-- Experience, education and certifications -->
+    <!-- Experience -->
     <section class="section" id="experience">
       <div class="container">
         <div class="section-header reveal">
           <div>
-            <span class="section-kicker">02 / Experience</span>
             <h2 class="section-title chrome-text">Work &amp; Credentials</h2>
           </div>
           <p class="section-subtitle">
@@ -256,14 +255,23 @@
             </li>
           </ul>
         </article>
+      </div>
+    </section>
 
-        <!-- Education -->
-        <h3 id="education" class="sub-grid-heading reveal">Education</h3>
+    <!-- Education and certifications -->
+    <section class="section" id="education">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <h2 class="section-title chrome-text">Academic Background</h2>
+          </div>
+        </div>
+
         <div class="edu-grid">
           <article class="info-card reveal">
             <div class="info-card-meta">
               <span>2022 – 2024</span>
-              <span class="info-card-score">9.2 CGPA · 92.4%</span>
+              <span class="info-card-score">9.2 CGPA</span>
             </div>
             <h3>Master of Computer Applications</h3>
             <p>SRM Institute of Science and Technology</p>
@@ -272,7 +280,7 @@
           <article class="info-card reveal reveal-delay-1">
             <div class="info-card-meta">
               <span>2019 – 2022</span>
-              <span class="info-card-score">8.4 CGPA · 84.1%</span>
+              <span class="info-card-score">8.4 CGPA</span>
             </div>
             <h3>Bachelor of Computer Applications</h3>
             <p>SRM Institute of Science and Technology</p>
@@ -318,15 +326,42 @@
     <!-- Projects -->
     <section class="section" id="projects">
       <div class="container">
-        <div class="section-header reveal">
-          <div>
-            <span class="section-kicker">03 / Projects</span>
-            <h2 class="section-title chrome-text">Selected Work</h2>
+        <div class="projects-lead">
+          <div class="section-header reveal">
+            <div>
+              <h2 class="section-title chrome-text">Selected Work</h2>
+            </div>
+            <p class="section-subtitle">
+              Projects in compliance automation, blood bank management, and employee attrition prediction.
+            </p>
           </div>
-          <p class="section-subtitle">
-            Academic and engineering builds demonstrating database architecture, machine learning workflows, and
-            rigorous testing.
-          </p>
+
+          <article class="project-card project-card--featured reveal">
+            <div class="project-media">
+              <img src="images/grc-overview.webp" width="1586" height="992" loading="lazy"
+                alt="GRC connects governance, risk, and compliance in one platform">
+              <span class="project-index">01</span>
+            </div>
+            <div class="project-body">
+              <h3>Comprehensive GRC Suite Framework</h3>
+              <p>
+                Built a governance, risk, and compliance (GRC) platform where teams can map controls to requirements,
+                assign owners, collect evidence, and track findings through resolution.
+              </p>
+              <p>
+                Designed REST APIs and PostgreSQL models for assessments and risk records. Secured access with JWT
+                and role-based permissions, and automated reminders with Celery and Redis.
+              </p>
+              <div class="project-tags">
+                <span class="project-tag">Python</span>
+                <span class="project-tag">Django REST Framework</span>
+                <span class="project-tag">PostgreSQL</span>
+                <span class="project-tag">Celery</span>
+                <span class="project-tag">Redis</span>
+                <span class="project-tag">JWT</span>
+              </div>
+            </div>
+          </article>
         </div>
 
         <div class="projects-grid">
@@ -334,7 +369,7 @@
             <div class="project-media">
               <img src="images/hemohub.webp" alt="HemoHub Lifeflow Management database and blood bank system"
                 loading="lazy">
-              <span class="project-index">01</span>
+              <span class="project-index">02</span>
             </div>
             <div class="project-body">
               <h3>HemoHub - Lifeflow Management</h3>
@@ -355,7 +390,7 @@
             <div class="project-media">
               <img src="images/attrition.webp" alt="Employee Attrition Prediction machine learning analytics"
                 loading="lazy">
-              <span class="project-index">02</span>
+              <span class="project-index">03</span>
             </div>
             <div class="project-body">
               <h3>Employee Attrition Prediction (ML)</h3>
@@ -389,7 +424,6 @@
     <section class="section" id="contact">
       <div class="container">
         <div class="contact-hero reveal">
-          <span class="section-kicker">04 / Contact</span>
           <h2 class="contact-display chrome-text">Let&rsquo;s Build Together</h2>
           <a href="mailto:connectwithirfan18@gmail.com" class="contact-email-link">connectwithirfan18@gmail.com</a>
 
@@ -422,7 +456,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>&copy; 2026 Mohamed Irfan M</span>
+      <span>&copy; 2027 Mohamed Irfan M</span>
       <div class="footer-actions">
         <button type="button" class="footer-link" id="replay-intro-btn">Replay Intro</button>
         <a href="#home" class="footer-link">Back to Top &uarr;</a>
