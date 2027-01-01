@@ -242,7 +242,7 @@
   // Intro timeline. Skip and replay both cancel pending steps.
   const SOURCE_WORD = 'MOHAMED IRFAN';
   const TARGET_WORD = 'PORTFOLIO';
-  const PIVOT_Y = 64;
+  let introFrame;
   const introTimers = [];
 
   function schedule(fn, ms) {
@@ -250,6 +250,7 @@
   }
 
   function clearIntroTimers() {
+    cancelAnimationFrame(introFrame);
     introTimers.forEach(clearTimeout);
     introTimers.length = 0;
   }
@@ -292,13 +293,8 @@
     setHeroVisible(false);
     Portrait.reset();
 
-    introOrb.style.transition = 'none';
-    introOrb.style.opacity = '1';
-    introOrb.style.transform = `translate(-50%, -50%) translateY(-62vh)`;
-
-    introBar.style.transition = 'none';
+    introOrb.style.opacity = '0';
     introBar.style.opacity = '0';
-    introBar.style.transform = `translate(-50%, -100%) translateY(${PIVOT_Y - 260}px) rotate(0deg)`;
 
     introWordWrap.style.transition = 'none';
     introWordWrap.style.opacity = '1';
@@ -307,75 +303,99 @@
     return buildIntroLetters();
   }
 
-  function animatePendulum() {
-    requestAnimationFrame(() => {
-      introOrb.style.transition = 'transform 0.72s cubic-bezier(0.32, 0, 0.67, 0.3)';
-      introOrb.style.transform = `translate(-50%, -50%) translateY(${PIVOT_Y}px)`;
-    });
-
-    schedule(() => {
-      introOrb.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
-      introOrb.style.transform = `translate(-50%, -50%) translateY(${PIVOT_Y - 34}px)`;
-    }, 730);
-
-    schedule(() => {
-      introOrb.style.transition = 'transform 0.26s cubic-bezier(0.45, 0, 0.55, 1)';
-      introOrb.style.transform = `translate(-50%, -50%) translateY(${PIVOT_Y}px)`;
-    }, 980);
-
-    schedule(() => {
-      introBar.style.opacity = '1';
-      introBar.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.25, 0.64, 1), opacity 0.22s ease';
-      introBar.style.transform = `translate(-50%, -100%) translateY(${PIVOT_Y}px) rotate(0deg)`;
-    }, 1350);
-
-    schedule(() => {
-      introBar.style.transition = 'transform 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-      introBar.style.transform = `translate(-50%, -100%) translateY(${PIVOT_Y}px) rotate(-38deg)`;
-    }, 1820);
-  }
-
-  function launchLetters(letters, fromLeft) {
-    const stagger = fromLeft ? 55 : 60;
-    letters.forEach((letter, index) => {
-      schedule(() => {
-        const x = fromLeft ? (letters.length - 1 - index) * 24 + 35 : -(index + 1) * 22 - 30;
-        const y = (fromLeft ? -65 : -75) - Math.random() * 45;
-        const spin = fromLeft ? -40 - Math.random() * 85 : 38 + Math.random() * 85;
-
-        letter.style.transition = 'none';
-        letter.style.opacity = '1';
-        letter.style.transform = `translate(${x}px, ${y}px) rotate(${spin}deg) scale(0.75)`;
-        requestAnimationFrame(() => {
-          letter.style.transition = 'transform 0.62s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease';
-          letter.style.transform = 'translate(0, 0) rotate(0deg) scale(1)';
-        });
-      }, index * stagger);
-    });
-  }
-
+  // One clock keeps both waves attached to the rotating bar, even on slow frames.
   function animateName(chars) {
     const gap = SOURCE_WORD.indexOf(' ');
-    schedule(() => {
-      launchLetters(chars.slice(0, gap), true);
-      introBar.style.transition = 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)';
-      introBar.style.transform = `translate(-50%, -100%) translateY(${PIVOT_Y}px) rotate(40deg)`;
-    }, 2200);
+    const flights = chars.flatMap((letter, i) => {
+      if (i === gap) return [];
+      const side = i < gap ? -1 : 1;
+      const order = Math.abs(i - gap) - 1;
+      return [{
+        letter, side, order,
+        start: side < 0 ? 2010 + order * 112 : 3080 + order * 116,
+        duration: 330 + order * 27
+      }];
+    });
 
-    schedule(() => {
-      chars[gap].style.opacity = '1';
-      chars[gap].style.transform = 'none';
-      launchLetters(chars.slice(gap + 1), false);
+    function progress(ms, start, duration) {
+      return Math.max(0, Math.min(1, (ms - start) / duration));
+    }
 
-      schedule(() => {
-        introBar.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
-        introBar.style.transform = `translate(-50%, -100%) translateY(${PIVOT_Y}px) rotate(0deg) scaleY(0.1)`;
-        introBar.style.opacity = '0';
-        introOrb.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-        introOrb.style.opacity = '0';
-        introOrb.style.transform = `translate(-50%, -50%) translateY(${PIVOT_Y}px) scale(0.35)`;
-      }, 420);
-    }, 2700);
+    function smooth(t) {
+      return t * t * (3 - 2 * t);
+    }
+
+    function swing(ms) {
+      const left = smooth(progress(ms, 1670, 450));
+      const right = smooth(progress(ms, 2510, 760));
+      const back = smooth(progress(ms, 3620, 340));
+      return 62 * (-left + 2 * right - back);
+    }
+
+    let nameWidth, size, pivotX;
+    function measure() {
+      nameWidth = introWordWrap.offsetWidth;
+      size = parseFloat(getComputedStyle(introWordWrap).fontSize);
+      const center = (letter) => letter.offsetLeft + letter.offsetWidth / 2 - nameWidth / 2;
+      pivotX = center(chars[gap]);
+      for (const flight of flights) flight.targetX = center(flight.letter);
+    }
+
+    const started = performance.now();
+    function frame(now) {
+      const ms = now - started;
+      if (nameWidth !== introWordWrap.offsetWidth) measure();
+      // Start the pendulum in the center. Let the longer first name move
+      // the pivot into the space between the words as the bar swings right.
+      const shift = pivotX * (smooth(progress(ms, 2310, 770)) - 1);
+      introWordWrap.style.transform = `translate(-50%, -50%) translateX(${shift}px)`;
+      const pivotY = size * 0.69;
+      const drop = progress(ms, 0, 710);
+      const bounce = progress(ms, 710, 500);
+      const orbY = pivotY - (1 - drop * drop) * (introStage.clientHeight * 0.55 + pivotY)
+        - size * 0.32 * 4 * bounce * (1 - bounce);
+      const fade = smooth(progress(ms, 3620, 340));
+      introOrb.style.transform = `translate(-50%, -50%) translate(${pivotX + shift}px, ${orbY}px) scale(${1 - fade})`;
+      introOrb.style.opacity = 1 - fade;
+
+      const fall = progress(ms, 1240, 420);
+      const barY = pivotY - size * 2.7 * (1 - fall * fall);
+      introBar.style.opacity = progress(ms, 1240, 120) * (1 - fade);
+      introBar.style.transform = `translate(-50%, -100%) translate(${pivotX + shift}px, ${barY}px) rotate(${swing(ms)}deg) scale(${1 - fade}) translateY(-0.26em)`;
+
+      for (const { letter, side, order, start, duration, targetX } of flights) {
+        if (ms < start) continue;
+        const t = progress(ms, start, duration);
+        if (t === 1) {
+          letter.style.opacity = '1';
+          letter.style.transform = 'none';
+          continue;
+        }
+
+        // Unfold along the bar, release, then arc into the measured letter slot.
+        const angle = swing(Math.min(ms, start + 70));
+        const radians = angle * Math.PI / 180;
+        const radius = size * 0.65;
+        const originX = pivotX + Math.sin(radians) * radius;
+        const originY = pivotY - Math.cos(radians) * radius;
+        const arc = 4 * t * (1 - t);
+        const x = (originX - targetX) * (1 - smooth(t)) + side * size * 0.06 * arc;
+        const y = originY * (1 - t) - size * (0.82 + order * 0.065) * arc;
+        const spin = (angle - side * 180) * (1 - smooth(t));
+        const unfold = smooth(Math.min(1, t * 4));
+        const scale = 0.73 + 0.27 * smooth(t);
+        letter.style.opacity = Math.min(1, t * 12);
+        letter.style.transform = `translate(${x}px, ${y}px) rotate(${spin}deg) scale(${scale * (0.2 + 0.8 * unfold)}, ${scale})`;
+      }
+
+      if (ms < 4050) {
+        introFrame = requestAnimationFrame(frame);
+      } else {
+        schedule(() => flipWordmark(chars), 330);
+        schedule(() => alignWordmark(chars), 1930);
+      }
+    }
+    introFrame = requestAnimationFrame(frame);
   }
 
   function flipWordmark(chars) {
@@ -436,11 +456,7 @@
       return;
     }
 
-    const chars = resetIntro();
-    animatePendulum();
-    animateName(chars);
-    schedule(() => flipWordmark(chars), 4050);
-    schedule(() => alignWordmark(chars), 5750);
+    animateName(resetIntro());
   }
 
   // Navigation and scroll effects

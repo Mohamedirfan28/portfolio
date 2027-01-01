@@ -366,6 +366,7 @@ button {
   inset: 0;
   z-index: 1000;
   background: var(--bg-intro);
+  font-size: min(10.4vw, 24vh, 9.8rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -384,8 +385,8 @@ button {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(26px, 3vw, 36px);
-  height: clamp(26px, 3vw, 36px);
+  width: 0.28em;
+  height: 0.28em;
   border-radius: 50%;
   background: var(--orb-grad);
   box-shadow: var(--orb-shadow);
@@ -399,13 +400,12 @@ button {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(20px, 2.2vw, 28px);
-  height: clamp(110px, 14vw, 158px);
-  border-radius: 3px;
+  width: 0.17em;
+  height: 0.78em;
+  border-radius: 0.025em;
   background: var(--bar-grad);
   box-shadow: var(--bar-shadow);
   transform-origin: 50% 100%;
-  transform: translate(-50%, -100%) translateY(64px);
   opacity: 0;
   will-change: transform, opacity;
   z-index: 4;
@@ -418,6 +418,7 @@ button {
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 1002;
+  width: max-content;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -432,7 +433,6 @@ button {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(2.4rem, 10.6vw, 9.8rem);
   line-height: 0.86;
   letter-spacing: -0.042em;
   text-transform: uppercase;
@@ -449,7 +449,7 @@ button {
 }
 
 .intro-char.is-space {
-  width: 0.22em;
+  width: 0.32em;
 }
 
 /* Skip button during intro */
@@ -1387,6 +1387,21 @@ button {
   }
 }
 
+@media (max-width: 768px) and (orientation: portrait) {
+  .hero {
+    height: 100svh;
+    justify-content: flex-start;
+    padding-top: max(var(--nav-h), 6.5svh + 1rem);
+  }
+
+  /* The visible dots end 108vw below the canvas offset (118vw × 157/172 rows).
+     Let this space shrink on short phones so Contact stays in view. */
+  .hero::before {
+    content: "";
+    flex: 0 1 108vw;
+  }
+}
+
 @media (max-width: 768px) {
   .nav-links {
     display: none;
@@ -1426,10 +1441,6 @@ button {
   .project-card--upcoming {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .intro-char {
-    font-size: clamp(2.1rem, 10.6vw, 4.6rem);
   }
 }
 
